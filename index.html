@@ -30,12 +30,16 @@ th,td{padding:5px 6px;text-align:center;border-bottom:1px solid var(--bd)}
 th{font-size:11px;color:var(--mu);font-weight:600;text-transform:uppercase}
 td.nm{text-align:left;position:sticky;left:0;background:var(--card);border-right:1px solid var(--bd);min-width:120px}
 td.nm b{color:var(--ac)}
+td.nm{z-index:2}
 .b{min-width:34px;padding:6px 4px;font-size:13px}
 .b.y{color:var(--ok);border-color:var(--ok)}
 .b.n{color:var(--ko);border-color:var(--ko)}
 .sep{border-left:2px solid var(--bd)}
 td.st{font-variant-numeric:tabular-nums;min-width:46px}
 td.pts{font-weight:700;font-size:16px}
+tr.off td:not(.nm):not(:nth-child(2)){opacity:.55}
+tr.off td.nm{color:color-mix(in srgb,var(--tx) 55%,var(--card))}
+tr.off td.nm b{color:color-mix(in srgb,var(--ac) 55%,var(--card))}
 tr.tot td{font-weight:700;background:var(--bg)}
 tr.tot td.nm{background:var(--bg)}
 .on-btn.on{background:var(--ok);border-color:var(--ok);color:#fff}
@@ -110,7 +114,7 @@ function renderTable(){
   var T=blank();
   sorted().sort(function(a,b){return (b.on?1:0)-(a.on?1:0)||a.num-b.num}).forEach(function(p){
     var s=p.s,c=calc(s);K.forEach(function(k){T[k]+=s[k]});T.sec+=s.sec;
-    h+='<tr data-id="'+p.id+'"><td class="nm"><b>#'+p.num+'</b> '+esc(p.name||'')+'</td>'
+    h+='<tr data-id="'+p.id+'"'+(p.on?'':' class="off"')+'><td class="nm"><b>#'+p.num+'</b> '+esc(p.name||'')+'</td>'
      +'<td><button class="b on-btn'+(p.on?' on':'')+'" data-on="'+p.id+'">'+(p.on?'IN':'out')+'</button></td>'
      +HEAD.map(function(x){var cl=x[0].indexOf('✓')>0?' y':(x[0].indexOf('✗')>0?' n':'');return '<td><button class="b'+cl+'" data-k="'+x[1]+'">+1</button></td>'}).join('')
      +'<td class="st pts sep">'+c.pts+'</td><td class="st">'+c.fgn+'</td><td class="st">'+c.fg+'</td><td class="st">'+c.p2+'</td><td class="st">'+c.p3n+'</td><td class="st">'+c.p3+'</td><td class="st">'+c.ftn+'</td><td class="st">'+c.ft+'</td>'
