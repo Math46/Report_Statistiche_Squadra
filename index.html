@@ -14,13 +14,6 @@ header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px;
 h1{font-size:18px;margin:0 auto 0 0}
 button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:6px 10px}
 button:active{transform:scale(.95)}button:disabled{opacity:.5;cursor:default}
-.flash{animation:fl .45s ease-out}
-@keyframes fl{0%{transform:scale(1.35);background:var(--ac);color:#fff}100%{transform:scale(1)}}
-tr.rowflash td{animation:rf .6s ease-out}
-@keyframes rf{0%{background:rgba(232,89,12,.28)}100%{background:transparent}}
-#toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--tx);color:var(--bg);padding:9px 16px;border-radius:999px;font-weight:600;opacity:0;pointer-events:none;transition:.15s;z-index:20;max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#toast.show{opacity:1;transform:translate(-50%,0)}
-#toast.good{background:var(--ok);color:#fff}#toast.bad{background:var(--ko);color:#fff}
 button.pri{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
 .tabs button.on{background:var(--tx);color:var(--bg)}
 main{padding:12px 14px}
@@ -93,7 +86,6 @@ tr.tot td.nm{background:var(--bg)}
   <p class="mu">Scarica CSV: dati della singola partita per Excel (separatore punto e virgola, minuti con la virgola). Esporta per database: solo valori grezzi, nomi colonna senza spazi, separatore virgola e decimali con il punto. In entrambi ci sono data, avversario e casa/trasferta.</p>
 </section>
 </main>
-<div id="toast"></div>
 <script>
 var KEY='statpartita_v1',S={players:[],log:[],game:0,run:false,nid:1};
 try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&o.players){S=o;S.run=false}}}catch(e){}
@@ -111,9 +103,9 @@ function calc(s){var pts=s.m1+2*s.m2+3*s.m3,fga=s.m2+s.x2+s.m3+s.x3;return{pts:p
 function renderList(){renderPick();
   document.getElementById('list').innerHTML=sorted().map(function(p){
     return '<div class="pl"><b>#'+p.num+'</b><span>'+esc(p.name||'')+'</span><button data-del="'+p.id+'">Rimuovi</button></div>'}).join('')||'<p class="mu">Nessun giocatore ancora.</p>'}
-var HEAD=[['1P ✓','m1'],['1P ✗','x1'],['2P ✓','m2'],['2P ✗','x2'],['3P ✓','m3'],['3P ✗','x3'],['AST','ast'],['RIM','reb'],['REC','stl'],['STO','blk'],['PP','tov']];
+var HEAD=[['1P ✓','m1'],['1P ✗','x1'],['2P ✓','m2'],['2P ✗','x2'],['3P ✓','m3'],['3P ✗','x3'],['AST','ast'],['RIM','reb'],['REC','stl'],['PP','tov'],['STO','blk']];
 function renderTable(){
-  var h='<tr><th>Giocatore</th><th>Campo</th>'+HEAD.map(function(x){return '<th>'+x[0]+'</th>'}).join('')+'<th class="sep">PTS</th><th>FG</th><th>FG%</th><th>2P%</th><th>3P</th><th>3P%</th><th>TL</th><th>TL%</th><th>AST</th><th>RIM</th><th>REC</th><th>STO</th><th>PP</th><th>MIN</th></tr>';
+  var h='<tr><th>Giocatore</th><th>Campo</th>'+HEAD.map(function(x){return '<th>'+x[0]+'</th>'}).join('')+'<th class="sep">PTS</th><th>FG</th><th>FG%</th><th>2P%</th><th>3P</th><th>3P%</th><th>TL</th><th>TL%</th><th>AST</th><th>RIM</th><th>REC</th><th>PP</th><th>STO</th><th>MIN</th></tr>';
   var T=blank();
   sorted().forEach(function(p){
     var s=p.s,c=calc(s);K.forEach(function(k){T[k]+=s[k]});T.sec+=s.sec;
@@ -124,7 +116,7 @@ function renderTable(){
      +'<td class="st">'+s.ast+'</td><td class="st">'+s.reb+'</td><td class="st">'+s.stl+'</td><td class="st">'+s.blk+'</td><td class="st">'+s.tov+'</td><td class="st">'+mmss(s.sec)+'</td></tr>'});
   var t=calc(T);
   h+='<tr class="tot"><td class="nm">SQUADRA</td><td></td><td colspan="11"></td><td class="st pts sep">'+t.pts+'</td><td class="st">'+t.fgn+'</td><td class="st">'+t.fg+'</td><td class="st">'+t.p2+'</td><td class="st">'+t.p3n+'</td><td class="st">'+t.p3+'</td><td class="st">'+t.ftn+'</td><td class="st">'+t.ft+'</td><td class="st">'+T.ast+'</td><td class="st">'+T.reb+'</td><td class="st">'+T.stl+'</td><td class="st">'+T.blk+'</td><td class="st">'+T.tov+'</td><td class="st">48</td></tr>';
-  document.getElementById('tb').innerHTML=h;applyFlash()}
+  document.getElementById('tb').innerHTML=h}
 function find(id){return S.players.filter(function(p){return p.id==id})[0]}
 function show(n){document.getElementById('v0').classList.toggle('hide',n!=0);document.getElementById('t0').classList.toggle('on',n==0);if(n==0)renderRoster();if(n==1)renderList();document.getElementById('v1').classList.toggle('hide',n!=1);document.getElementById('v2').classList.toggle('hide',n!=2);
   document.getElementById('t1').classList.toggle('on',n==1);document.getElementById('t2').classList.toggle('on',n==2);document.getElementById('v3').classList.toggle('hide',n!=3);document.getElementById('t3').classList.toggle('on',n==3);if(n==2)renderTable();if(n==3)renderTot()}
@@ -142,10 +134,10 @@ document.getElementById('list').onclick=function(e){var d=e.target.getAttribute(
   var p=find(d);if(p)arm(e.target,function(){S.players=S.players.filter(function(x){return x.id!=d});S.log=S.log.filter(function(l){return l.id!=d});save();renderList()})};
 document.getElementById('tb').onclick=function(e){
   var b=e.target.closest('button');if(!b)return;var tr=b.closest('tr'),p=find(tr.getAttribute('data-id'));
-  if(b.hasAttribute('data-on')){p.on=!p.on;fb(p,'on')}
-  else{var k=b.getAttribute('data-k');p.s[k]++;S.log.push({id:p.id,k:k});fb(p,k)}
+  if(b.hasAttribute('data-on')){p.on=!p.on}
+  else{var k=b.getAttribute('data-k');p.s[k]++;S.log.push({id:p.id,k:k})}
   save();renderTable()};
-document.getElementById('undo').onclick=function(){var l=S.log.pop();if(!l)return;var p=find(l.id);if(p){p.s[l.k]--;fb(p,l.k,true)}save();renderTable()};
+document.getElementById('undo').onclick=function(){var l=S.log.pop();if(!l)return;var p=find(l.id);if(p)p.s[l.k]--;save();renderTable()};
 document.getElementById('reset').onclick=function(){arm(this,doReset)};function doReset(){
   S.players.forEach(function(p){p.s=blank();p.on=false});S.log=[];S.game=0;S.run=false;S.match={date:'',opp:'',loc:'Casa'};syncMatch();stop();save();renderTable();clk()};
 var iv=null;
@@ -159,7 +151,7 @@ var SP=false;
 function cols(l,s){var c=calc(s),o=[['#',l[0]],['Giocatore',l[1]],['MIN',l[1]==='SQUADRA'?48:(SP?String(Math.round(s.sec/60*100)/100).replace('.',','):mmss(s.sec))],['PTS',c.pts]];
   function f(h,m,a,p){if(SP){o.push([h+' fatti',m],[h+' tentati',a])}else{o.push([h,m+'/'+a])}o.push([h+'%',p])}
   f('FG',s.m2+s.m3,s.m2+s.m3+s.x2+s.x3,c.fg);f('2P',s.m2,s.m2+s.x2,c.p2);f('3P',s.m3,s.m3+s.x3,c.p3);f('TL',s.m1,s.m1+s.x1,c.ft);
-  o.push(['AST',s.ast],['RIM',s.reb],['REC',s.stl],['STO',s.blk],['PP',s.tov]);return o}
+  o.push(['AST',s.ast],['RIM',s.reb],['REC',s.stl],['PP',s.tov],['STO',s.blk]);return o}
 function rows(sp){SP=sp;var T=blank(),L=[];
   sorted().forEach(function(p){K.forEach(function(k){T[k]+=p.s[k]});T.sec+=p.s.sec;L.push(cols([p.num,p.name||''],p.s))});
   L.push(cols(['','SQUADRA'],T));
@@ -203,14 +195,6 @@ function dl(name,text){var fail=function(){msg('Download non disponibile: usa Co
 document.getElementById('csv').onclick=function(){dl(fname('statistiche'),csvText())};
 document.getElementById('csvdb').onclick=function(){dl(fname('database'),dbCsv())};
 syncMatch();
-var LF=null,tt=null,LAB={};HEAD.forEach(function(x){LAB[x[1]]=x[0]});
-function fb(p,k,undo){LF={id:p.id,k:k,t:Date.now()};
-  var bad=k.charAt(0)==='x'||k==='tov',t=document.getElementById('toast');
-  t.textContent=(undo?'Annullato: ':'')+'#'+p.num+' '+(p.name||'')+' · '+(k==='on'?(p.on?'in campo':'in panchina'):LAB[k]);
-  t.className='show'+(bad?' bad':' good');clearTimeout(tt);tt=setTimeout(function(){t.className=''},1100);
-  try{if(navigator.vibrate)navigator.vibrate(bad?[25,35,25]:18)}catch(e){}}
-function applyFlash(){if(!LF||Date.now()-LF.t>450)return;var tr=document.querySelector('#tb tr[data-id="'+LF.id+'"]');if(!tr)return;
-  var b=tr.querySelector(LF.k==='on'?'[data-on]':'[data-k="'+LF.k+'"]');if(b)b.classList.add('flash');tr.classList.add('rowflash')}
 renderList();clk();
 </script>
 </body>
