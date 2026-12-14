@@ -4,53 +4,66 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Statistiche partita</title>
+<meta name="claude:search" content="App per il basket che registra le statistiche di una partita giocatore per giocatore: punti, tiri, rimbalzi, assist, minuti in campo. Permette di gestire la rosa, scegliere i convocati, usare il cronometro e scaricare i dati in CSV. Stile tabellone da campo da basket.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Share+Tech+Mono&display=swap">
 <style>
-:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mu:#6b7480;--bd:#dde1e6;--ac:#e8590c;--ok:#2f9e44;--ko:#e03131;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light dark}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161a;--card:#1e2126;--tx:#eceff3;--mu:#98a1ad;--bd:#31363d;--ac:#ff8a3d;--ok:#51cf66;--ko:#ff6b6b}}
-:root[data-theme="dark"]{--bg:#14161a;--card:#1e2126;--tx:#eceff3;--mu:#98a1ad;--bd:#31363d;--ac:#ff8a3d;--ok:#51cf66;--ko:#ff6b6b}
+:root{--bg:#f1e4cc;--card:#fffdf8;--tx:#1c1a17;--mu:#7a6f60;--bd:#e3d5bc;--ac:#e8590c;--ac2:#ff9a3d;--ok:#2f9e44;--ko:#e03131;--hd:#14213d;--hdt:#fff;--disp:'Oswald','Barlow Condensed','Arial Narrow',Impact,sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1320;--card:#182030;--tx:#eef1f6;--mu:#93a0b5;--bd:#2a3550;--ac:#ff8a3d;--hd:#080d16;--ok:#51cf66;--ko:#ff6b6b}}
+:root[data-theme="dark"]{--bg:#0d1320;--card:#182030;--tx:#eef1f6;--mu:#93a0b5;--bd:#2a3550;--ac:#ff8a3d;--hd:#080d16;--ok:#51cf66;--ko:#ff6b6b}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px;background:var(--card);border-bottom:1px solid var(--bd)}
-h1{font-size:18px;margin:0 auto 0 0}
-button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:6px 10px}
-button:active,button.fl{transform:scale(.95);background:var(--ac)!important;border-color:var(--ac)!important;color:#fff!important}button:disabled{opacity:.5;cursor:default}
-button.pri{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
-.tabs button.on{background:var(--tx);color:var(--bg)}
-main{padding:12px 14px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px}
+body{margin:0;background-color:var(--bg);background-image:repeating-linear-gradient(90deg,transparent 0 71px,rgba(0,0,0,.06) 71px 72px),linear-gradient(180deg,rgba(255,255,255,.12),rgba(0,0,0,.06));background-attachment:fixed;color:var(--tx);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 14px;background:var(--hd);color:var(--hdt);border-bottom:4px solid var(--ac);box-shadow:0 4px 14px rgba(0,0,0,.25);position:relative}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:4px;background:var(--ac2);opacity:.55}
+h1{display:flex;align-items:center;gap:10px;font:700 22px/1 var(--disp);text-transform:uppercase;letter-spacing:.06em;margin:0 auto 0 0}
+h1 em{font-style:normal;color:var(--ac2)}
+.ball{width:28px;height:28px;border-radius:50%;flex:none;position:relative;overflow:hidden;background:radial-gradient(circle at 35% 30%,#ffa45c,#e8590c 62%,#a93d05);box-shadow:0 2px 6px rgba(0,0,0,.45)}
+.ball::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:#2b1304}
+.ball::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:#2b1304}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:999px;padding:6px 12px;transition:transform .08s}
+button:active,button.fl{transform:scale(.94);background:var(--ac)!important;border-color:var(--ac)!important;color:#fff!important}button:disabled{opacity:.5;cursor:default}
+button.pri{background:linear-gradient(180deg,var(--ac2),var(--ac));border-color:#b8440a;color:#fff;font-weight:700;letter-spacing:.03em;box-shadow:0 3px 0 #a93d05}
+button.pri:active{box-shadow:0 1px 0 #a93d05}
+.tabs{gap:6px}
+.tabs button{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22);color:var(--hdt);font:600 14px var(--disp);text-transform:uppercase;letter-spacing:.07em;padding:7px 14px}
+.tabs button.on{background:var(--ac);border-color:var(--ac);color:#fff;box-shadow:0 0 12px rgba(255,138,61,.55)}
+main{padding:18px 14px 24px}
+.card{background:var(--card);border:1px solid var(--bd);border-left:6px solid var(--ac);border-radius:14px;padding:14px;margin-bottom:14px;box-shadow:0 3px 10px rgba(0,0,0,.08)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-input,select{font:inherit;padding:7px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}
-input.n{width:80px}
-.pl{display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--bd)}
-.pl b{width:38px;color:var(--ac);font-size:17px}
-.pl span{flex:1}
-.wrap{overflow-x:auto;border:1px solid var(--bd);border-radius:12px;background:var(--card)}
+input,select{font:inherit;padding:8px 11px;border:2px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)}
+input:focus,select:focus{outline:none;border-color:var(--ac)}
+input.n{width:80px;text-align:center;font-family:var(--disp);font-size:17px}
+.pl{display:flex;gap:12px;align-items:center;padding:8px 0;border-top:1px dashed var(--bd)}
+.pl b{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(160deg,var(--ac2),var(--ac));color:#fff;font:700 17px var(--disp);box-shadow:inset 0 0 0 3px rgba(255,255,255,.3),0 2px 4px rgba(0,0,0,.25)}
+.pl span{flex:1;font-weight:600}
+.wrap{overflow-x:auto;border:1px solid var(--bd);border-radius:14px;background:var(--card);box-shadow:0 3px 10px rgba(0,0,0,.1)}
 table{border-collapse:collapse;width:100%;white-space:nowrap}
-th,td{padding:5px 6px;text-align:center;border-bottom:1px solid var(--bd)}
-th{font-size:11px;color:var(--mu);font-weight:600;text-transform:uppercase}
-td.nm{text-align:left;position:sticky;left:0;background:var(--card);border-right:1px solid var(--bd);min-width:120px}
-td.nm b{color:var(--ac)}
-td.nm{z-index:2}
-.b{min-width:34px;padding:6px 4px;font-size:13px}
-.b.y{color:var(--ok);border-color:var(--ok)}
-.b.n{color:var(--ko);border-color:var(--ko)}
-.sep{border-left:2px solid var(--bd)}
-td.st{font-variant-numeric:tabular-nums;min-width:46px}
-td.pts{font-weight:700;font-size:16px}
+th,td{padding:6px 7px;text-align:center;border-bottom:1px solid var(--bd)}
+th{font:500 12px var(--disp);color:var(--hdt);background:var(--hd);letter-spacing:.08em;text-transform:uppercase;padding:9px 7px}
+tbody tr:not(.tot):nth-child(even) td:not(.nm){background:rgba(232,89,12,.04)}
+tbody tr:not(.tot):nth-child(even) td.nm{background:color-mix(in srgb,var(--ac) 5%,var(--card))}
+td.nm{text-align:left;position:sticky;left:0;background:var(--card);border-right:2px solid var(--ac);min-width:130px;font-weight:600;z-index:2}
+td.nm b{color:var(--ac);font-family:var(--disp);font-size:16px}
+.b{min-width:36px;padding:6px 4px;font-size:13px;font-weight:700;border-radius:10px}
+.b.y{color:var(--ok);border-color:var(--ok);background:rgba(47,158,68,.08)}
+.b.n{color:var(--ko);border-color:var(--ko);background:rgba(224,49,49,.08)}
+.sep{border-left:3px solid var(--ac)}
 tr.off td:not(.nm):not(:nth-child(2)){opacity:.55}
 tr.off td.nm{color:color-mix(in srgb,var(--tx) 55%,var(--card))}
 tr.off td.nm b{color:color-mix(in srgb,var(--ac) 55%,var(--card))}
-tr.tot td{font-weight:700;background:var(--bg)}
-tr.tot td.nm{background:var(--bg)}
-.on-btn.on{background:var(--ok);border-color:var(--ok);color:#fff}
-.clock{font-size:20px;font-variant-numeric:tabular-nums;font-weight:700}
+td.st{font-variant-numeric:tabular-nums;min-width:48px}
+td.pts{font:700 22px var(--disp);color:var(--ac)}
+tr.tot td{font-weight:700;background:var(--hd);color:var(--hdt);border-bottom:0}
+tr.tot td.nm{background:var(--hd);color:var(--ac2);font-family:var(--disp);letter-spacing:.08em}
+tr.tot td.pts{color:var(--ac2)}
+.on-btn.on{background:var(--ok);border-color:var(--ok);color:#fff;box-shadow:0 0 10px rgba(81,207,102,.5)}
+.clock{font:700 30px/1 'Share Tech Mono',ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;background:#0a0a0a;color:#ff5a1f;padding:8px 16px;border-radius:10px;border:3px solid #2c2c2c;box-shadow:inset 0 0 12px rgba(255,90,31,.25);text-shadow:0 0 8px rgba(255,90,31,.8);letter-spacing:.08em}
 .mu{color:var(--mu);font-size:13px}
 .hide{display:none}
 </style>
 </head>
 <body>
 <header>
-  <h1>🏀 Statistiche partita</h1>
+  <h1><span class="ball"></span>Statistiche <em>partita</em></h1>
   <div class="tabs row"><button id="t0">Rosa</button><button id="t1" class="on">Convocati</button><button id="t2">Partita</button><button id="t3">Totali</button></div>
 </header>
 <main>
@@ -98,8 +111,9 @@ if(!S.roster)S.roster=[];function save(){try{localStorage.setItem(KEY,JSON.strin
 if(!S.match)S.match={date:'',opp:'',loc:'Casa'};
 var DEF=[[1,'Bosio Federico'],[2,'Civelli Mathias'],[3,'Bianchi Samuele Carlo'],[4,'Allegretta Michele'],[5,'Campioni Riccardo'],[6,'Marcantoni Nicolo'],[7,'Simone Brignoli'],[10,'Bianchi Emanuele'],[11,'Bressan Simone'],[12,'Cassani Elia'],[15,'Ghisleri Marco'],[16,'Signorini Lorenzo'],[17,'Paesan Stefano'],[22,'Grippo Simone']];
 if(!S.seeded){DEF.forEach(function(d){if(!S.roster.some(function(r){return r.num===d[0]}))S.roster.push({id:S.nid++,num:d[0],name:d[1]})});S.seeded=true;save()}
-var K=['m1','x1','m2','x2','m3','x3','ast','reb','stl','blk','tov'];
+var K=['m1','x1','m2','x2','m3','x3','ast','ro','rd','stl','blk','tov'];
 function blank(){var s={sec:0};K.forEach(function(k){s[k]=0});return s}
+S.players.forEach(function(p){if(p.s.reb){p.s.rd=(p.s.rd||0)+p.s.reb}delete p.s.reb;K.forEach(function(k){if(p.s[k]==null)p.s[k]=0})});S.log.forEach(function(l){if(l.k==='reb')l.k='rd'});
 function pct(a,b){return b?Math.round(a*100/b)+'%':'-'}
 function mmss(s){var m=Math.floor(s/60),x=s%60;return (m<10?'0':'')+m+':'+(x<10?'0':'')+x}
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -108,9 +122,9 @@ function calc(s){var pts=s.m1+2*s.m2+3*s.m3,fga=s.m2+s.x2+s.m3+s.x3;return{pts:p
 function renderList(){renderPick();
   document.getElementById('list').innerHTML=sorted().map(function(p){
     return '<div class="pl"><b>#'+p.num+'</b><span>'+esc(p.name||'')+'</span><button data-del="'+p.id+'">Rimuovi</button></div>'}).join('')||'<p class="mu">Nessun giocatore ancora.</p>'}
-var HEAD=[['1P ✓','m1'],['1P ✗','x1'],['2P ✓','m2'],['2P ✗','x2'],['3P ✓','m3'],['3P ✗','x3'],['AST','ast'],['RIM','reb'],['REC','stl'],['PP','tov'],['STO','blk']];
+var HEAD=[['1P ✓','m1'],['1P ✗','x1'],['2P ✓','m2'],['2P ✗','x2'],['3P ✓','m3'],['3P ✗','x3'],['AST','ast'],['RO','ro'],['RD','rd'],['REC','stl'],['PP','tov'],['STO','blk']];
 function renderTable(){
-  var h='<tr><th>Giocatore</th><th>Campo</th>'+HEAD.map(function(x){return '<th>'+x[0]+'</th>'}).join('')+'<th class="sep">PTS</th><th>FG</th><th>FG%</th><th>2P%</th><th>3P</th><th>3P%</th><th>TL</th><th>TL%</th><th>AST</th><th>RIM</th><th>REC</th><th>PP</th><th>STO</th><th>MIN</th></tr>';
+  var h='<tr><th>Giocatore</th><th>Campo</th>'+HEAD.map(function(x){return '<th>'+x[0]+'</th>'}).join('')+'<th class="sep">PTS</th><th>FG</th><th>FG%</th><th>2P%</th><th>3P</th><th>3P%</th><th>TL</th><th>TL%</th><th>AST</th><th>RO</th><th>RD</th><th>REC</th><th>PP</th><th>STO</th><th>MIN</th></tr>';
   var T=blank();
   sorted().sort(function(a,b){return (b.on?1:0)-(a.on?1:0)||a.num-b.num}).forEach(function(p){
     var s=p.s,c=calc(s);K.forEach(function(k){T[k]+=s[k]});T.sec+=s.sec;
@@ -118,9 +132,9 @@ function renderTable(){
      +'<td><button class="b on-btn'+(p.on?' on':'')+'" data-on="'+p.id+'">'+(p.on?'IN':'out')+'</button></td>'
      +HEAD.map(function(x){var cl=x[0].indexOf('✓')>0?' y':(x[0].indexOf('✗')>0?' n':'');return '<td><button class="b'+cl+'" data-k="'+x[1]+'">+1</button></td>'}).join('')
      +'<td class="st pts sep">'+c.pts+'</td><td class="st">'+c.fgn+'</td><td class="st">'+c.fg+'</td><td class="st">'+c.p2+'</td><td class="st">'+c.p3n+'</td><td class="st">'+c.p3+'</td><td class="st">'+c.ftn+'</td><td class="st">'+c.ft+'</td>'
-     +'<td class="st">'+s.ast+'</td><td class="st">'+s.reb+'</td><td class="st">'+s.stl+'</td><td class="st">'+s.blk+'</td><td class="st">'+s.tov+'</td><td class="st">'+mmss(s.sec)+'</td></tr>'});
+     +'<td class="st">'+s.ast+'</td><td class="st">'+s.ro+'</td><td class="st">'+s.rd+'</td><td class="st">'+s.stl+'</td><td class="st">'+s.blk+'</td><td class="st">'+s.tov+'</td><td class="st">'+mmss(s.sec)+'</td></tr>'});
   var t=calc(T);
-  h+='<tr class="tot"><td class="nm">SQUADRA</td><td></td><td colspan="11"></td><td class="st pts sep">'+t.pts+'</td><td class="st">'+t.fgn+'</td><td class="st">'+t.fg+'</td><td class="st">'+t.p2+'</td><td class="st">'+t.p3n+'</td><td class="st">'+t.p3+'</td><td class="st">'+t.ftn+'</td><td class="st">'+t.ft+'</td><td class="st">'+T.ast+'</td><td class="st">'+T.reb+'</td><td class="st">'+T.stl+'</td><td class="st">'+T.blk+'</td><td class="st">'+T.tov+'</td><td class="st">48</td></tr>';
+  h+='<tr class="tot"><td class="nm">SQUADRA</td><td></td><td colspan="12"></td><td class="st pts sep">'+t.pts+'</td><td class="st">'+t.fgn+'</td><td class="st">'+t.fg+'</td><td class="st">'+t.p2+'</td><td class="st">'+t.p3n+'</td><td class="st">'+t.p3+'</td><td class="st">'+t.ftn+'</td><td class="st">'+t.ft+'</td><td class="st">'+T.ast+'</td><td class="st">'+T.ro+'</td><td class="st">'+T.rd+'</td><td class="st">'+T.stl+'</td><td class="st">'+T.blk+'</td><td class="st">'+T.tov+'</td><td class="st">48</td></tr>';
   document.getElementById('tb').innerHTML=h}
 function find(id){return S.players.filter(function(p){return p.id==id})[0]}
 function show(n){document.getElementById('v0').classList.toggle('hide',n!=0);document.getElementById('t0').classList.toggle('on',n==0);if(n==0)renderRoster();if(n==1)renderList();document.getElementById('v1').classList.toggle('hide',n!=1);document.getElementById('v2').classList.toggle('hide',n!=2);
@@ -162,7 +176,7 @@ var SP=false;
 function cols(l,s){var c=calc(s),o=[['#',l[0]],['Giocatore',l[1]],['MIN',l[1]==='SQUADRA'?48:(SP?String(Math.round(s.sec/60*100)/100).replace('.',','):mmss(s.sec))],['PTS',c.pts]];
   function f(h,m,a,p){if(SP){o.push([h+' fatti',m],[h+' tentati',a])}else{o.push([h,m+'/'+a])}o.push([h+'%',p])}
   f('FG',s.m2+s.m3,s.m2+s.m3+s.x2+s.x3,c.fg);f('2P',s.m2,s.m2+s.x2,c.p2);f('3P',s.m3,s.m3+s.x3,c.p3);f('TL',s.m1,s.m1+s.x1,c.ft);
-  o.push(['AST',s.ast],['RIM',s.reb],['REC',s.stl],['PP',s.tov],['STO',s.blk]);return o}
+  o.push(['AST',s.ast],['RO',s.ro],['RD',s.rd],['REC',s.stl],['PP',s.tov],['STO',s.blk]);return o}
 function rows(sp){SP=sp;var T=blank(),L=[];
   sorted().forEach(function(p){K.forEach(function(k){T[k]+=p.s[k]});T.sec+=p.s.sec;L.push(cols([p.num,p.name||''],p.s))});
   L.push(cols(['','SQUADRA'],T));
@@ -196,8 +210,8 @@ function fd(d){var p=d.split('-');return p.length==3?p[2]+'/'+p[1]+'/'+p[0]:d}
 function syncMatch(){var m=S.match;document.getElementById('mdate').value=m.date;document.getElementById('mopp').value=m.opp;document.getElementById('mloc').value=m.loc}
 function upMatch(){S.match={date:document.getElementById('mdate').value,opp:document.getElementById('mopp').value.trim(),loc:document.getElementById('mloc').value};save()}
 document.getElementById('mdate').onchange=upMatch;document.getElementById('mopp').oninput=upMatch;document.getElementById('mloc').onchange=upMatch;
-function dbRows(){var m=S.match,H=['data','avversario','casa_trasferta','numero','giocatore','minuti','tl_fatti','tl_tentati','p2_fatti','p2_tentati','p3_fatti','p3_tentati','assist','rimbalzi','recuperi','stoppate','palle_perse'];
-  return [H].concat(sorted().map(function(p){var s=p.s;return [m.date||'',m.opp||'',m.loc||'',p.num,p.name||'',Math.round(s.sec/60*100)/100,s.m1,s.m1+s.x1,s.m2,s.m2+s.x2,s.m3,s.m3+s.x3,s.ast,s.reb,s.stl,s.blk,s.tov]}))}
+function dbRows(){var m=S.match,H=['data','avversario','casa_trasferta','numero','giocatore','minuti','tl_fatti','tl_tentati','p2_fatti','p2_tentati','p3_fatti','p3_tentati','assist','rimbalzi_off','rimbalzi_dif','recuperi','stoppate','palle_perse'];
+  return [H].concat(sorted().map(function(p){var s=p.s;return [m.date||'',m.opp||'',m.loc||'',p.num,p.name||'',Math.round(s.sec/60*100)/100,s.m1,s.m1+s.x1,s.m2,s.m2+s.x2,s.m3,s.m3+s.x3,s.ast,s.ro,s.rd,s.stl,s.blk,s.tov]}))}
 function dbCsv(){return dbRows().map(function(r){return r.map(function(c){c=String(c);return /[,"\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')}).join('\r\n')}
 function fname(p){var m=S.match,o=(m.opp||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');return p+(m.date?'-'+m.date:'')+(o?'-'+o:'')+'.csv'}
 function dl(name,text){var fail=function(){msg('Download non disponibile: usa Copia per Excel')};
